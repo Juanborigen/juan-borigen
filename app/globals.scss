@@ -1,9 +1,19 @@
 @import "tailwindcss";
-@import "variables.scss";
 
 @theme {
+  // Paleta de marca (design system Juan Borigen)
   --color-main-white: #f9f3f3;
-  --color-main-black: #1C1313;
+  --color-main-black: #1c1313;
+
+  // Cuatro elementos + su sombra (-dark para hover y profundidad)
+  --color-fire: #b0342b;
+  --color-fire-dark: #7a221d;
+  --color-water: #2a6b8a;
+  --color-water-dark: #1c4a61;
+  --color-earth: #3e7346;
+  --color-earth-dark: #294f2f;
+  --color-air: #abafb2;
+  --color-air-dark: #7d8286;
 
   // Tokens semánticos: se invierten según data-theme (ver más abajo).
   --color-background: var(--color-main-white);
@@ -28,11 +38,6 @@ h1, h2 {
   font-family: var(--font-cormorant), serif;
   color: var(--color-foreground);
 }
-
-/* a {
-  font-family: "Neue Montreal", sans-serif;
-  color: $rich-black;
-} */
 
 a, p, h4, h5, h6, button{
   font-family: var(--font-cormorant), serif;
@@ -73,10 +78,6 @@ a, p, h4, h5, h6, button{
     padding-left: 1rem;
     font-style: italic;
   }
-}
-
-.white {
-  background-color: var(--color-main-white);
 }
 
 //Lenis Smooth Scroll

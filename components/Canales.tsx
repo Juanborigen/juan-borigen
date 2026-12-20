@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+
 type Channel = {
   label: string;
   value: string;
@@ -20,8 +22,8 @@ const CHANNELS: Channel[] = [
   },
   {
     label: "Contactame a",
-    value: "borigenjm@gmail.com",
-    href: "mailto:borigenjm@gmail.com",
+    value: CONTACT_EMAIL,
+    href: CONTACT_MAILTO,
     external: false,
   },
 ];

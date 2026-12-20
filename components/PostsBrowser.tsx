@@ -5,6 +5,9 @@ import { TransitionLink } from "@/components/TransitionLink";
 import type { WPCategory, WPPost } from "@/types/post";
 
 const ALL_CATEGORIES_ID = 0;
+const ALL_CATEGORIES_LABEL = "Todos";
+const CATEGORIES_NAV_ID = "categories-nav";
+const CHEVRON_STROKE_WIDTH = 1.5;
 const DATE_LOCALE = "es-AR";
 const DATE_FORMAT: Intl.DateTimeFormatOptions = {
   year: "numeric",
@@ -66,33 +69,68 @@ type PostsBrowserProps = {
 
 export const PostsBrowser = ({ posts, categories }: PostsBrowserProps) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState(ALL_CATEGORIES_ID);
+  const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
 
   const filteredPosts = useMemo(() => {
     if (selectedCategoryId === ALL_CATEGORIES_ID) return posts;
     return posts.filter((post) => post.categories.includes(selectedCategoryId));
   }, [posts, selectedCategoryId]);
 
+  const selectedLabel =
+    categories.find((category) => category.id === selectedCategoryId)?.name ?? ALL_CATEGORIES_LABEL;
+
+  // En mobile, elegir una categoría cierra el desplegable
+  const selectCategory = (categoryId: number) => {
+    setSelectedCategoryId(categoryId);
+    setIsCategoriesOpen(false);
+  };
+
   return (
     <div className="flex flex-col gap-10 px-4 md:px-0">
-      {/* Pills: scroll horizontal en mobile, wrap en desktop */}
-      <nav
-        aria-label="Filtrar por categoría"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
-      >
-        <FilterPill
-          label="Todos"
-          isActive={selectedCategoryId === ALL_CATEGORIES_ID}
-          onClick={() => setSelectedCategoryId(ALL_CATEGORIES_ID)}
-        />
-        {categories.map((category) => (
+      <div className="flex flex-col gap-4">
+        {/* Solo mobile: despliega las pills */}
+        <button
+          type="button"
+          onClick={() => setIsCategoriesOpen((open) => !open)}
+          aria-expanded={isCategoriesOpen}
+          aria-controls={CATEGORIES_NAV_ID}
+          className="flex items-center justify-between w-full px-5 py-2.5 text-base tracking-wide rounded-full border border-foreground/20 md:hidden"
+        >
+          <span>
+            Categorías <span className="opacity-50">· {selectedLabel}</span>
+          </span>
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className={`w-4 h-4 fill-none stroke-current transition-transform duration-300 ${
+              isCategoriesOpen ? "rotate-180" : ""
+            }`}
+            strokeWidth={CHEVRON_STROKE_WIDTH}
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        <nav
+          id={CATEGORIES_NAV_ID}
+          aria-label="Filtrar por categoría"
+          className={`${isCategoriesOpen ? "flex" : "hidden"} flex-wrap gap-2 md:flex`}
+        >
           <FilterPill
-            key={category.id}
-            label={category.name}
-            isActive={selectedCategoryId === category.id}
-            onClick={() => setSelectedCategoryId(category.id)}
+            label={ALL_CATEGORIES_LABEL}
+            isActive={selectedCategoryId === ALL_CATEGORIES_ID}
+            onClick={() => selectCategory(ALL_CATEGORIES_ID)}
           />
-        ))}
-      </nav>
+          {categories.map((category) => (
+            <FilterPill
+              key={category.id}
+              label={category.name}
+              isActive={selectedCategoryId === category.id}
+              onClick={() => selectCategory(category.id)}
+            />
+          ))}
+        </nav>
+      </div>
 
       <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {filteredPosts.map((post) => (

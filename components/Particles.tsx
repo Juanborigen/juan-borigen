@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useMemo, useEffect } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useThemeStore } from "@/lib/store/useThemeStore";
 
@@ -19,6 +19,21 @@ const TUBE_RADIUS = 0.035;
 const HOVER_RADIUS = 0.8;
 const HOVER_FORCE = 0.18;
 const RETURN_SPEED = 0.025;
+
+// Cámara: distancia base (desktop) y ajuste para que la flor entre de ancho
+const CAMERA_Z = 7;
+const CAMERA_FOV = 50;
+const FIGURE_RADIUS = CIRCLE_RADIUS * (RING_COUNT + 1) + TUBE_RADIUS;
+const FIT_MARGIN = 1.12;
+
+const PARTICLE_SIZE = 0.018;
+
+// Distancia de cámara para que la flor entre de ancho; nunca menor que CAMERA_Z
+const getFitCameraZ = (aspect: number) => {
+  const halfFovTan = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
+  const fitZ = (FIGURE_RADIUS * FIT_MARGIN) / (halfFovTan * aspect);
+  return Math.max(CAMERA_Z, fitZ);
+};
 
 type ParticlesProps = {
   mouse: React.MutableRefObject<[number, number]>;
@@ -66,6 +81,10 @@ const buildFlowerShapes = (rings: number, radius: number): CircleShape[] => {
 const Particles = ({ mouse }: ParticlesProps) => {
   const pointsRef = useRef<THREE.Points>(null);
   const theme = useThemeStore((state) => state.theme);
+  const viewport = useThree((state) => state.size);
+
+  // Compensa la distancia extra de cámara en mobile: mismo tamaño aparente que en desktop
+  const particleSize = PARTICLE_SIZE * (getFitCameraZ(viewport.width / viewport.height) / CAMERA_Z);
 
   const { positions, origPositions } = useMemo(() => {
     const shapes = buildFlowerShapes(RING_COUNT, CIRCLE_RADIUS);
@@ -141,13 +160,29 @@ const Particles = ({ mouse }: ParticlesProps) => {
       </bufferGeometry>
       <pointsMaterial
         color={PARTICLE_COLOR[theme]}
-        size={0.018}
+        size={particleSize}
         sizeAttenuation
         transparent
         opacity={0.6}
       />
     </points>
   );
+};
+
+// Aleja la cámara en pantallas angostas (mobile) para que la figura entre entera.
+// En pantallas anchas gana CAMERA_Z y no cambia nada.
+const CameraFit = () => {
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+
+  useEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+
+    camera.position.z = getFitCameraZ(size.width / size.height);
+    camera.updateProjectionMatrix();
+  }, [camera, size]);
+
+  return null;
 };
 
 export const ParticleFlowerOfLife = () => {
@@ -166,10 +201,11 @@ export const ParticleFlowerOfLife = () => {
 
   return (
     <Canvas
-      camera={{ position: [0, 0, 7], fov: 50 }}
+      camera={{ position: [0, 0, CAMERA_Z], fov: CAMERA_FOV }}
       gl={{ antialias: true, alpha: true }}
       style={{ background: "transparent" }}
     >
+      <CameraFit />
       <Particles mouse={mouse} />
     </Canvas>
   );
